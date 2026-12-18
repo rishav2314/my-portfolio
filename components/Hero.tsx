@@ -168,6 +168,13 @@ export default function Hero() {
                 >
                   Let&apos;s talk <span aria-hidden="true">↗</span>
                 </a>
+                <a
+                  href="/Resume.pdf"
+                  download="Rishav-Sinha-Resume.pdf"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm text-white transition-colors hover:border-[var(--accent)]/70 hover:text-[var(--accent)]"
+                >
+                  Download resume <span aria-hidden="true">↓</span>
+                </a>
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-white/55 sm:mt-10">

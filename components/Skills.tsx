@@ -1,13 +1,81 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+
 const SKILLS = [
-  { name: "Python", detail: "Backend development & automation", type: "Language" },
-  { name: "Flask", detail: "REST APIs & services", type: "Framework" },
-  { name: "PostgreSQL", detail: "Relational data & queries", type: "Database" },
-  { name: "Docker", detail: "Containerized applications", type: "Containers" },
-  { name: "Kubernetes", detail: "Cloud-native deployments", type: "Orchestration" },
-  { name: "Jenkins", detail: "CI/CD pipelines", type: "Automation" },
+  {
+    name: "Python",
+    logo: "/skills/python.svg",
+    detail: "Backend services & infrastructure automation",
+    type: "Language",
+    work: [
+      "Automated deployments, patch synchronization, rollbacks, and server housekeeping.",
+      "Reduced manual operational intervention by up to 70% with Python and Shell automation.",
+    ],
+  },
+  {
+    name: "Flask",
+    logo: "/skills/flask.svg",
+    detail: "REST APIs for provisioning & platform workflows",
+    type: "Framework",
+    work: [
+      "Developed and supported Python/Flask services and REST integrations for provisioning and platform workflows.",
+      "Built backend services used by application and operational teams.",
+    ],
+  },
+  {
+    name: "PostgreSQL",
+    logo: "/skills/postgresql.svg",
+    detail: "Reliable data workflows & high availability",
+    type: "Database",
+    work: [
+      "Supported PostgreSQL high availability with Patroni failover.",
+      "Worked on database patch synchronization, application data workflows, and database troubleshooting.",
+    ],
+  },
+  {
+    name: "Docker",
+    logo: "/skills/docker.svg",
+    detail: "Containerized application workloads",
+    type: "Containers",
+    work: [
+      "Built, deployed, and supported containerized application workloads on Kubernetes platforms.",
+      "Used containerized deployments as part of repeatable application release workflows.",
+    ],
+  },
+  {
+    name: "Kubernetes",
+    logo: "/skills/kubernetes.svg",
+    detail: "Multi-cluster platforms built for resilience",
+    type: "Orchestration",
+    work: [
+      "Operated fault-tolerant, multi-cluster platforms running containerized applications.",
+      "Configured HPA scaling, persistent volumes and claims, and multi-node storage replication.",
+    ],
+  },
+  {
+    name: "Jenkins",
+    logo: "/skills/jenkins.svg",
+    detail: "Automated CI/CD & dependable releases",
+    type: "Automation",
+    work: [
+      "Built and maintained Jenkins CI/CD pipelines to streamline application releases.",
+      "Automated delivery workflows to support reliable deployments.",
+    ],
+  },
 ];
 
 export default function Skills() {
+  const [selectedSkill, setSelectedSkill] = useState<(typeof SKILLS)[number] | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (selectedSkill && dialogRef.current && !dialogRef.current.open) {
+      dialogRef.current.showModal();
+    }
+  }, [selectedSkill]);
+
   return (
     <section
       id="skills"
@@ -32,9 +100,13 @@ export default function Skills() {
 
         <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
           {SKILLS.map((skill, index) => (
-            <article
+            <button
+              type="button"
               key={skill.name}
-              className="group relative min-h-44 overflow-hidden bg-[#151e17] p-6 transition-colors duration-300 hover:bg-[#202c20] sm:min-h-52 sm:p-8"
+              onClick={() => setSelectedSkill(skill)}
+              aria-haspopup="dialog"
+              aria-label={`View work using ${skill.name}`}
+              className="group relative min-h-44 cursor-pointer overflow-hidden bg-[#151e17] p-6 text-left transition-colors duration-300 hover:bg-[#202c20] sm:min-h-52 sm:p-8"
             >
               <div className="flex items-start justify-between">
                 <span className="font-mono text-xs text-white/35">0{index + 1}</span>
@@ -43,15 +115,81 @@ export default function Skills() {
                 </span>
               </div>
               <div className="mt-10 flex items-end justify-between gap-4">
-                <div>
-                  <h3 className="font-heading text-2xl tracking-[-.04em] sm:text-3xl">{skill.name}</h3>
-                  <p className="mt-2 text-sm text-white/50">{skill.detail}</p>
+                <div className="flex items-center gap-4">
+                  <Image
+                    src={skill.logo}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="h-10 w-10 shrink-0 object-contain"
+                  />
+                  <div>
+                    <h3 className="font-heading text-2xl tracking-[-.04em] sm:text-3xl">{skill.name}</h3>
+                    <p className="mt-2 text-sm text-white/50">{skill.detail}</p>
+                    <p className="mt-4 font-mono text-[10px] uppercase tracking-[.13em] text-[var(--accent)]/75 transition-colors group-hover:text-[var(--accent)]">
+                      View work <span aria-hidden="true">↗</span>
+                    </p>
+                  </div>
                 </div>
                 <span className="mb-1 h-2 w-2 rounded-full bg-[var(--accent)] opacity-55 transition-all duration-300 group-hover:opacity-100 group-hover:shadow-[0_0_14px_rgba(201,243,106,.8)]" aria-hidden="true" />
               </div>
-            </article>
+            </button>
           ))}
         </div>
+
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="skill-dialog-title"
+          onClose={() => setSelectedSkill(null)}
+          onCancel={() => setSelectedSkill(null)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              dialogRef.current?.close();
+            }
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              dialogRef.current?.close();
+            }
+          }}
+          className="w-[calc(100%-2rem)] max-w-xl rounded-3xl border border-white/10 bg-[#151e17] p-0 text-[var(--deep-ink)] shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+        >
+          {selectedSkill && (
+            <div className="p-6 sm:p-8">
+              <div className="flex items-start justify-between gap-6">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-[.16em] text-[var(--accent)]">
+                    {selectedSkill.type} / Selected work
+                  </p>
+                  <h3 id="skill-dialog-title" className="font-heading mt-3 text-3xl tracking-[-.04em] sm:text-4xl">
+                    {selectedSkill.name}
+                  </h3>
+                  <p className="mt-2 text-sm text-white/55">{selectedSkill.detail}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => dialogRef.current?.close()}
+                  aria-label="Close skill details"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-lg text-white/65 transition-colors hover:border-white/40 hover:text-white"
+                >
+                  ×
+                </button>
+              </div>
+              <ul className="mt-7 space-y-4 border-t border-white/10 pt-6">
+                {selectedSkill.work.map((item) => (
+                  <li key={item} className="flex gap-3 text-sm leading-relaxed text-white/75">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-7 border-t border-white/10 pt-5 text-xs text-white/40">
+                Examples from my resume and professional experience.
+              </p>
+            </div>
+          )}
+        </dialog>
 
         <div className="mt-8 flex flex-wrap gap-2">
           {["Scalable APIs", "Secure systems", "CI/CD", "Cloud-native", "Performance", "Reliability"].map((item) => (

@@ -90,6 +90,13 @@ export default function Navbar() {
               {theme === "light" ? <MoonIcon /> : <SunIcon />}
             </button>
             <a
+              href="/Resume.pdf"
+              download="Rishav-Sinha-Resume.pdf"
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs transition-colors hover:bg-black/5 dark:hover:bg-white/10 ${scrolled ? "border-[var(--line)] " + navText : "border-white/20 text-white"}`}
+            >
+              Resume <span aria-hidden="true">↓</span>
+            </a>
+            <a
               href="#contact"
               className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-[#172016] transition-transform hover:-translate-y-0.5"
             >
@@ -158,6 +165,15 @@ export default function Navbar() {
             tabIndex={open ? 0 : -1}
           >
             Get in touch
+          </a>
+          <a
+            href="/Resume.pdf"
+            download="Rishav-Sinha-Resume.pdf"
+            onClick={() => setOpen(false)}
+            className="font-heading text-3xl leading-none text-white/75 underline underline-offset-8 hover:text-white sm:text-4xl"
+            tabIndex={open ? 0 : -1}
+          >
+            Download resume ↓
           </a>
         </nav>
 

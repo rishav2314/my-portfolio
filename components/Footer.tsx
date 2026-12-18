@@ -11,8 +11,8 @@ export default function Footer() {
             <span className="block text-[10px] text-white/45">Software Engineer (DevOps)</span>
           </span>
         </a>
-        <p className="font-mono text-[10px] uppercase tracking-[.12em] text-white/40">
-          © {new Date().getFullYear()} · Built with care
+        <p className="font-mono text-[10px] tracking-[.12em] text-white/40">
+          Rishav Sinha • DevOps / Platform Engineering
         </p>
         <a href="#top" className="text-xs text-white/60 transition-colors hover:text-[var(--accent)]">
           Back to top ↑
