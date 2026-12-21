@@ -21,13 +21,20 @@ export default function About() {
           </div>
           <div className="lg:col-span-4 lg:col-start-9 lg:pt-2">
             <p className="text-base leading-relaxed text-[var(--muted)] sm:text-lg">
-              I&apos;m Rishav, a Software Engineer (DevOps) with 3+ years of hands-on experience
-              turning product needs into dependable services. My work connects application
-              engineering, thoughtful data, and reliable delivery.
+              Hi, I&apos;m <strong className="font-semibold text-[var(--ink)]">Rishav — a Software Engineer specializing in DevOps</strong>,
+              with 3+ years of hands-on experience building, automating, and managing scalable
+              software systems.
             </p>
             <p className="mt-5 text-base leading-relaxed text-[var(--muted)] sm:text-lg">
-              I care about the details behind the interface: systems that are secure,
-              maintainable, and ready to grow with the people who use them.
+              I specialize in <strong className="font-semibold text-[var(--ink)]">AWS, Azure, Terraform, Docker, Kubernetes, Jenkins, and CI/CD automation</strong>,
+              with a strong foundation in Python, Flask, and PostgreSQL. Experienced in
+              infrastructure automation, cloud deployments, and monitoring with Prometheus and
+              Grafana, I focus on building secure, resilient, and production-ready environments.
+            </p>
+            <p className="mt-5 text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+              <strong className="font-semibold text-[var(--ink)]">
+                Turning code into reliable systems through automation, cloud, and continuous innovation.
+              </strong>
             </p>
             <a
               href="#contact"
