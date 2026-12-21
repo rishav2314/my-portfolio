@@ -120,14 +120,14 @@ export default function Hero() {
           <div className="absolute inset-[22%] rounded-full border border-white/[0.08]" />
           <div className="absolute inset-[32%] rounded-full bg-[radial-gradient(circle,rgba(201,243,106,.18),transparent_72%)] blur-xl" />
         </div>
-        <div className="pointer-events-none absolute bottom-0 right-[4vw] z-[2] hidden h-[62svh] max-h-[720px] lg:block xl:h-[78svh]">
+        <div className="pointer-events-none absolute bottom-0 right-[-3.5rem] z-[2] h-[38svh] max-h-[340px] opacity-50 sm:right-[-1rem] sm:h-[48svh] sm:max-h-[480px] sm:opacity-70 md:right-[2vw] md:h-[56svh] md:opacity-85 lg:right-[4vw] lg:h-[62svh] lg:max-h-[720px] lg:opacity-100 xl:h-[78svh]">
           <Image
             src="/rishav-sinha-cutout.webp"
             alt="Rishav Sinha, Software Engineer (DevOps)"
             width={939}
             height={1154}
             priority
-            sizes="(min-width: 1280px) 42vw, 38vw"
+            sizes="(min-width: 1280px) 42vw, (min-width: 640px) 45vw, 72vw"
             className="h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,.32)]"
           />
         </div>
