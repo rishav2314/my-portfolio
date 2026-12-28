@@ -6,34 +6,33 @@ import Experience from "@/components/Experience";
 import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import PortfolioEffects from "@/components/PortfolioEffects";
 
 export default function Home() {
   return (
-    <main className="relative">
+    <>
+      <PortfolioEffects />
       <Navbar />
-      <Hero />
-      <div className="relative z-[1]">
-        <div className="ticker overflow-hidden border-y border-[#1d241e]/10 bg-[var(--accent)] py-3.5 text-[#172016] sm:py-4">
-          <div className="ticker-track flex w-max" aria-hidden="true">
+      <main id="top" className="relative z-10 pt-24 pb-28">
+        <Hero />
+        <section aria-label="Core technologies" className="marquee-container glass-surface overflow-hidden border-y border-subtle-dynamic py-4">
+          <div className="marquee-track font-mono text-xs uppercase tracking-wider text-muted-dynamic sm:text-sm" aria-hidden="true">
             {[0, 1].map((repeat) => (
-              <div key={repeat} className="flex shrink-0 items-center gap-6 px-3 sm:gap-9 sm:px-5">
-                {["Python", "Flask", "PostgreSQL", "Docker", "Kubernetes", "Jenkins", "Scalable APIs"].map((item) => (
-                  <span key={item} className="flex items-center gap-6 font-mono text-[10px] font-medium uppercase tracking-[.16em] sm:gap-9 sm:text-xs">
-                    {item}
-                    <span className="text-sm" aria-hidden="true">✳</span>
-                  </span>
+              <div key={repeat} className="flex shrink-0 gap-4">
+                {["Kubernetes", "Docker", "AWS · EC2 · S3 · Lambda", "Azure", "Terraform", "Jenkins CI/CD", "Python · Flask", "PostgreSQL · Patroni", "Prometheus · Grafana · Loki", "Redis Sentinel · Celery", "Trivy · SonarQube · VAPT"].map((tech, index) => (
+                  <span key={tech} className={`rounded-full border border-subtle-dynamic px-4 py-1.5 ${index % 2 ? "text-accent-dynamic" : ""}`}>{tech}</span>
                 ))}
               </div>
             ))}
           </div>
-        </div>
+        </section>
         <About />
         <Skills />
-        <Experience />
         <Projects />
+        <Experience />
         <Contact />
         <Footer />
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

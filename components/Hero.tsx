@@ -1,219 +1,167 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useTypewriter } from "@/hooks/useTypewriter";
+import { useEffect, useRef, useState } from "react";
 
-const VIDEO_URL =
-  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260826_041744_63efcd78-bf7d-4039-99e2-2461e8a61903.mp4";
-
-const SENSITIVITY = 0.8;
 const EMAIL = "rishav292514@gmail.com";
-const TYPEWRITER_TEXT =
-  "I build scalable software, automate delivery, and help ideas run reliably in production.";
-
-function ArrowIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
-      <path d="M4.25 10h11.5m-4.5-4.5 4.5 4.5-4.5 4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-4 w-4">
-      <rect x="7" y="7" width="10" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" stroke="currentColor" strokeWidth="1.4" />
-    </svg>
-  );
-}
+const METRICS = [
+  { target: 70, suffix: "%", label: "Less manual ops intervention" },
+  { target: 60, suffix: "%", label: "Faster automated test runs" },
+  { target: 90, suffix: "%", label: "Faster patch sync across 8 modules" },
+];
 
 export default function Hero() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const prevXRef = useRef<number | null>(null);
-  const targetTimeRef = useRef(0);
-  const seekingRef = useRef(false);
-  const [copied, setCopied] = useState(false);
-  const { displayed, done } = useTypewriter(TYPEWRITER_TEXT, 30, 500);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const metricRef = useRef<HTMLDivElement>(null);
+  const [portraitFailed, setPortraitFailed] = useState(false);
+  const [counts, setCounts] = useState([0, 0, 0]);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const onMouseMove = (event: MouseEvent) => {
-      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-
-      if (prevXRef.current === null) {
-        prevXRef.current = event.clientX;
-        targetTimeRef.current = video.currentTime;
-        return;
-      }
-
-      const delta = event.clientX - prevXRef.current;
-      prevXRef.current = event.clientX;
-      const offset = (delta / window.innerWidth) * SENSITIVITY * video.duration;
-      targetTimeRef.current = Math.min(
-        Math.max(targetTimeRef.current + offset, 0),
-        video.duration
-      );
-
-      if (!seekingRef.current) {
-        seekingRef.current = true;
-        video.currentTime = targetTimeRef.current;
-      }
+    const stage = stageRef.current;
+    if (!stage) return;
+    const layers = Array.from(stage.querySelectorAll<HTMLElement>("[data-depth]"));
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || document.body.classList.contains("calm-motion")) return;
+      const bounds = stage.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      layers.forEach((layer) => {
+        const depth = Number(layer.dataset.depth ?? 12);
+        layer.style.transform = `translate3d(${(x * depth).toFixed(1)}px,${(y * depth).toFixed(1)}px,0)`;
+      });
     };
-
-    const onSeeked = () => {
-      seekingRef.current = false;
-      if (Math.abs(targetTimeRef.current - video.currentTime) > 0.05) {
-        seekingRef.current = true;
-        video.currentTime = targetTimeRef.current;
-      }
-    };
-
-    window.addEventListener("mousemove", onMouseMove);
-    video.addEventListener("seeked", onSeeked);
+    const reset = () => layers.forEach((layer) => { layer.style.transform = ""; });
+    stage.addEventListener("pointermove", move);
+    stage.addEventListener("pointerleave", reset);
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      video.removeEventListener("seeked", onSeeked);
+      stage.removeEventListener("pointermove", move);
+      stage.removeEventListener("pointerleave", reset);
     };
+  }, []);
+
+  useEffect(() => {
+    const target = metricRef.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      const started = performance.now();
+      const duration = 1100;
+      let frame = 0;
+      const update = (now: number) => {
+        const progress = Math.min((now - started) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setCounts(METRICS.map(({ target: value }) => Math.round(eased * value)));
+        if (progress < 1) frame = requestAnimationFrame(update);
+      };
+      frame = requestAnimationFrame(update);
+      observer.disconnect();
+      return () => cancelAnimationFrame(frame);
+    }, { threshold: 0.4 });
+    observer.observe(target);
+    return () => observer.disconnect();
   }, []);
 
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      window.dispatchEvent(new CustomEvent("portfolio:toast", { detail: "Email copied!" }));
     } catch {
-      window.location.href = `mailto:${EMAIL}`;
+      window.dispatchEvent(new CustomEvent("portfolio:toast", { detail: "Could not copy email. Please use the Contact section." }));
     }
   };
 
   return (
-    <>
-      <video
-        ref={videoRef}
-        src={VIDEO_URL}
-        muted
-        playsInline
-        preload="auto"
-        className="fixed inset-0 z-0 h-full w-full object-cover"
-        style={{ objectPosition: "70% center", filter: "saturate(.62) contrast(1.05)" }}
-        aria-hidden="true"
-      />
-      <div className="fixed inset-0 z-0 bg-[#0c120d]/70" aria-hidden="true" />
-      <div
-        className="fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_68%_48%,rgba(201,243,106,0.12),transparent_35%),linear-gradient(90deg,rgba(8,13,9,0.78)_0%,rgba(8,13,9,0.3)_58%,rgba(8,13,9,0.6)_100%)]"
-        aria-hidden="true"
-      />
+    <section className="mx-auto max-w-6xl px-5 pb-16 pt-6 sm:px-8 lg:pb-24 lg:pt-12">
+      <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+        <div className="space-y-6 lg:col-span-7">
+          <div className="inline-flex flex-wrap items-center gap-2.5">
+            <span className="glass-surface inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-xs tracking-wide">
+              <span className="pulse-ring h-2 w-2 rounded-full bg-accent-dynamic" />
+              DEVOPS &amp; PLATFORM ENGINEERING
+            </span>
+            <span className="rounded-full border border-subtle-dynamic px-3 py-1 font-mono text-xs text-muted-dynamic">
+              3+ YEARS IN PRODUCTION · CHANDIGARH, IN
+            </span>
+          </div>
+          <h1 className="max-w-3xl text-4xl font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
+            From code to production <span className="text-accent-dynamic">built to last.</span>
+          </h1>
+          <p className="max-w-xl text-base leading-relaxed text-muted-dynamic sm:text-lg">
+            Hi, I’m <strong className="font-semibold text-[var(--text-primary)]">Rishav Sinha</strong> — a Software Engineer (DevOps) building scalable containerized platforms, automating Jenkins CI/CD delivery, and keeping cloud systems resilient in production.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#work" className="magnetic inline-flex items-center gap-2 rounded-full bg-accent-dynamic px-5 py-3 text-sm font-semibold shadow-md hover:opacity-95">
+              Explore Case Studies <span aria-hidden="true">→</span>
+            </a>
+            <a href="/Resume.pdf" target="_blank" rel="noopener noreferrer" className="magnetic glass-surface inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium hover:border-[var(--accent)]">
+              <span className="text-accent-dynamic" aria-hidden="true">▤</span> View Resume
+            </a>
+            <button type="button" onClick={copyEmail} className="magnetic inline-flex items-center gap-2 rounded-full border border-subtle-dynamic px-4 py-3 font-mono text-xs text-muted-dynamic hover:border-[var(--accent)] hover:text-[var(--text-primary)]">
+              <span className="text-accent-dynamic" aria-hidden="true">▢</span>{EMAIL}
+            </button>
+          </div>
 
-      <section
-        id="top"
-        className="relative z-[1] isolate flex min-h-[100svh] items-center overflow-hidden bg-[#101710] pb-12 pt-28 text-white sm:pb-16"
-      >
-        <div className="hero-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-        <div className="pointer-events-none absolute -left-48 top-1/4 h-[28rem] w-[28rem] rounded-full bg-[#c9f36a]/[0.07] blur-[120px]" aria-hidden="true" />
-        <div className="pointer-events-none absolute bottom-[3%] right-[2vw] z-[1] hidden aspect-square w-[min(70vw,38rem)] lg:block" aria-hidden="true">
-          <div className="absolute inset-0 rounded-full border border-white/10" />
-          <div className="absolute inset-[9%] rounded-full border border-dashed border-white/15 hero-orbit" />
-          <div className="absolute inset-[22%] rounded-full border border-white/[0.08]" />
-          <div className="absolute inset-[32%] rounded-full bg-[radial-gradient(circle,rgba(201,243,106,.18),transparent_72%)] blur-xl" />
-        </div>
-        <div className="pointer-events-none absolute bottom-0 right-[-3.5rem] z-[2] h-[38svh] max-h-[340px] opacity-50 sm:right-[-1rem] sm:h-[48svh] sm:max-h-[480px] sm:opacity-70 md:right-[2vw] md:h-[56svh] md:opacity-85 lg:right-[4vw] lg:h-[62svh] lg:max-h-[720px] lg:opacity-100 xl:h-[78svh]">
-          <Image
-            src="/rishav-sinha-cutout.webp"
-            alt="Rishav Sinha, Software Engineer (DevOps)"
-            width={939}
-            height={1154}
-            priority
-            sizes="(min-width: 1280px) 42vw, (min-width: 640px) 45vw, 72vw"
-            className="h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,.32)]"
-          />
-        </div>
-        <div className="section-wrap relative z-10">
-          <div className="grid items-center gap-5 md:grid-cols-12 md:gap-4 lg:gap-8">
-            <div className="relative z-10 md:col-span-8">
-              <p className="mb-6 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] text-white/65 sm:text-xs">
-                <span className="inline-block h-2 w-2 rounded-full bg-[var(--accent)] shadow-[0_0_16px_rgba(201,243,106,.8)]" />
-                Software Engineer (DevOps) <span className="text-white/30">/</span> 3+ years in the making
-              </p>
-
-              <h1 className="font-heading max-w-5xl text-[clamp(3.4rem,8.5vw,8.5rem)] leading-[.84] tracking-[-.075em]">
-                From code
-                <br />
-                to <span className="text-[var(--accent)]">production</span>
-                <br />
-                built to last<span className="text-[var(--accent)]">.</span>
-              </h1>
-
-              <div className="mt-7 flex max-w-2xl items-start gap-3 sm:mt-8">
-                <span className="mt-[0.2em] h-5 w-px shrink-0 bg-[var(--accent)]" aria-hidden="true" />
-                <p className="min-h-[3.4em] max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-                  {displayed}
-                  {!done && <span className="animate-blink ml-1 inline-block h-[1em] w-px bg-[var(--accent)] align-[-0.12em]" aria-hidden="true" />}
-                </p>
+          <div ref={metricRef} className="grid max-w-xl grid-cols-3 gap-3 pt-4 sm:gap-4">
+            {METRICS.map((metric, index) => (
+              <div key={metric.label} className="reactive-card rounded-2xl p-3.5 sm:p-4">
+                <div className="font-mono text-2xl font-bold text-accent-dynamic sm:text-3xl">{counts[index]}{metric.suffix}</div>
+                <p className="mt-1 text-[11px] leading-snug text-muted-dynamic sm:text-xs">{metric.label}</p>
               </div>
+            ))}
+          </div>
+        </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3 sm:mt-9">
-                <a
-                  href="#projects"
-                  className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[#172016] transition-transform hover:-translate-y-0.5 hover:bg-[#d9ff8c]"
-                >
-                  Explore my approach <ArrowIcon />
-                </a>
-                <a
-                  href="#contact"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm text-white transition-colors hover:border-white/60 hover:bg-white/10"
-                >
-                  Let&apos;s talk <span aria-hidden="true">↗</span>
-                </a>
-                <a
-                  href="/Resume.pdf"
-                  download="Rishav-Sinha-Resume.pdf"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm text-white transition-colors hover:border-[var(--accent)]/70 hover:text-[var(--accent)]"
-                >
-                  Download resume <span aria-hidden="true">↓</span>
-                </a>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-white/55 sm:mt-10">
-                <span className="inline-flex items-center gap-2">
-                  <span className="font-mono text-[var(--accent)]">01</span> Python &amp; Flask
-                </span>
-                <span className="h-1 w-1 rounded-full bg-white/30" aria-hidden="true" />
-                <span className="inline-flex items-center gap-2">
-                  <span className="font-mono text-[var(--accent)]">02</span> PostgreSQL
-                </span>
-                <span className="h-1 w-1 rounded-full bg-white/30" aria-hidden="true" />
-                <span className="inline-flex items-center gap-2">
-                  <span className="font-mono text-[var(--accent)]">03</span> Cloud &amp; delivery
-                </span>
+        <div className="lg:col-span-5">
+          <div ref={stageRef} className="relative mx-auto flex min-h-[420px] max-w-md select-none items-end justify-center sm:min-h-[500px] lg:min-h-[560px] lg:max-w-none">
+            <div data-depth="-16" className="pointer-events-none absolute inset-0 flex items-center justify-center transition-transform duration-150" aria-hidden="true">
+              <div className="relative h-[310px] w-[310px] sm:h-[390px] sm:w-[390px] lg:h-[430px] lg:w-[430px]">
+                <div className="absolute inset-0 rounded-full border border-subtle-dynamic opacity-80" />
+                <div className="orbit-spin absolute inset-[9%] rounded-full border border-dashed border-[var(--border-strong)] opacity-65">
+                  <span className="absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-accent-dynamic shadow-[0_0_12px_var(--accent)]" />
+                </div>
+                <div className="orbit-spin-rev absolute inset-[21%] rounded-full border border-subtle-dynamic opacity-75">
+                  <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+                </div>
+                <div className="absolute inset-[24%] rounded-full blur-2xl" style={{ background: "radial-gradient(circle,rgba(201,243,106,.24),rgba(52,211,153,.08) 48%,transparent 72%)" }} />
               </div>
             </div>
 
-            <div className="hidden md:col-span-4 md:block" aria-hidden="true" />
-          </div>
+            <div data-depth="10" className="relative z-10 flex w-[290px] items-end justify-center transition-transform duration-150 sm:w-[360px] lg:w-[410px]">
+              {portraitFailed ? (
+                <div className="glass-surface mb-16 flex h-52 w-52 flex-col items-center justify-center rounded-full border border-[var(--border-strong)] text-center sm:h-60 sm:w-60">
+                  <span className="font-mono text-4xl font-bold text-accent-dynamic">RS</span>
+                  <span className="mt-2 font-mono text-[11px] text-muted-dynamic">Rishav Sinha</span>
+                </div>
+              ) : (
+                <Image
+                  src="/rishav-sinha-cutout.webp"
+                  alt="Rishav Sinha — Software Engineer (DevOps)"
+                  width={939}
+                  height={1154}
+                  priority
+                  sizes="(min-width: 1024px) 410px, 360px"
+                  onError={() => setPortraitFailed(true)}
+                  className="portrait-cutout pointer-events-none h-auto max-h-[430px] w-full object-contain object-bottom sm:max-h-[500px] lg:max-h-[550px]"
+                />
+              )}
+            </div>
 
-          <div className="mt-12 flex max-w-[48rem] items-end justify-between border-t border-white/15 pt-5 sm:mt-16 lg:max-w-[45%]">
-            <p className="font-mono text-[10px] uppercase tracking-[.17em] text-white/45 sm:text-xs">
-              Thoughtful systems. Dependable delivery.
-            </p>
-            <button
-              type="button"
-              onClick={copyEmail}
-              className="hidden items-center gap-2 text-xs text-white/60 transition-colors hover:text-[var(--accent)] sm:inline-flex"
-              aria-label={`Copy ${EMAIL}`}
-            >
-              {copied ? "Email copied" : "Copy email"}
-              <CopyIcon />
-            </button>
-            <a href="#about" className="inline-flex items-center gap-2 text-xs uppercase tracking-[.16em] text-white/60 transition-colors hover:text-white sm:hidden">
-              Scroll <span aria-hidden="true">↓</span>
-            </a>
+            <div data-depth="20" className="glass-surface absolute right-0 top-4 z-20 rounded-2xl px-3.5 py-2 shadow-lg transition-transform duration-150 sm:right-2">
+              <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-emerald-400" /><span className="font-mono text-[11px] font-semibold tracking-wide">MULTI-CLUSTER K8S</span></div>
+              <div className="mt-0.5 font-mono text-[10px] text-muted-dynamic">HPA · Patroni · Redis HA</div>
+            </div>
+            <div data-depth="24" className="glass-surface absolute bottom-12 left-0 z-20 rounded-2xl px-3.5 py-2.5 shadow-lg transition-transform duration-150 sm:-left-2">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-accent-dynamic/15 text-accent-dynamic">▣</div>
+                <div><div className="text-xs font-semibold leading-tight">AWS · Azure · Jenkins</div><div className="font-mono text-[10px] text-accent-dynamic">Terraform · Docker · CI/CD</div></div>
+              </div>
+            </div>
+            <div data-depth="16" className="glass-surface absolute bottom-2 right-0 z-20 flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-[10px] shadow-lg transition-transform duration-150 sm:right-2">
+              <span className="text-accent-dynamic" aria-hidden="true">✦</span><span id="bg-mode-readout" className="text-accent-dynamic uppercase">Mode: Cluster Mesh</span>
+            </div>
           </div>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

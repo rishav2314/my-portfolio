@@ -1,95 +1,111 @@
-const PRACTICE = [
+"use client";
+
+import { useState } from "react";
+
+const EXPERIENCE = [
   {
-    index: "01",
-    title: "Build the right thing",
-    description:
-      "Translate business goals into clear API contracts and backend capabilities that solve real problems.",
-    tags: ["API design", "Python", "Flask"],
+    title: "Software Engineer – DevOps",
+    organization: "Echelon Edge · Chandigarh, India",
+    period: "Jan 2024 – Present",
+    current: true,
+    points: [
+      <>Operate and support fault-tolerant, multi-cluster Kubernetes platforms with HPA, persistent volumes/claims, and multi-node storage replication.</>,
+      <>Work across AWS (EC2 compute, S3 object storage, Lambda event-driven automation) and Jenkins CI/CD pipelines for dependable releases.</>,
+      <>Implement application and database high availability with Patroni failover, Redis Sentinel, and resilient Celery-based processing.</>,
+      <>Set up Prometheus &amp; Grafana (PromQL) observability and automate deployments, patch sync, rollbacks, and server housekeeping via Python &amp; Shell — <strong className="text-[var(--text-primary)]">reducing manual intervention by up to 70%</strong>.</>,
+    ],
   },
   {
-    index: "02",
-    title: "Make it dependable",
-    description:
-      "Keep data, security, and performance in view while building systems meant to run in production.",
-    tags: ["PostgreSQL", "Security", "Performance"],
+    title: "Software Engineer – Application Development & Automation",
+    organization: "Backend Services, Automation & Security Testing",
+    period: "Jun 2023 – Jan 2024",
+    points: [
+      <>Developed and supported Python/Flask services, REST API integrations, and PostgreSQL data workflows for platform provisioning.</>,
+      <>Built Python &amp; Shell automation for bulk operations, database patch synchronization, and network-element activation/deactivation.</>,
+      <>Contributed to distributed asynchronous task processing using Celery and Redis.</>,
+      <>Applied WebdriverIO automation, API, regression, and VAPT testing — <strong className="text-[var(--text-primary)]">reducing test execution time by 60%</strong>.</>,
+    ],
   },
   {
-    index: "03",
-    title: "Ship it with confidence",
-    description:
-      "Use containers and automated pipelines to make delivery more repeatable across environments.",
-    tags: ["Docker", "Kubernetes", "Jenkins"],
+    title: "Software Engineering Intern",
+    organization: "CoreMacasia Technologies · Kolkata, India",
+    period: "Sep 2021 – Mar 2022",
+    points: [
+      <>Built foundational engineering experience in manual testing, Core Java, and end-to-end software development life cycle (SDLC) workflows.</>,
+    ],
   },
 ];
 
 export default function Experience() {
+  const [activeTab, setActiveTab] = useState<"experience" | "education">("experience");
+
   return (
-    <section
-      id="experience"
-      className="relative overflow-hidden bg-[var(--paper)] py-24 text-[var(--ink)] transition-colors duration-300 sm:py-32"
-    >
-      <div className="section-wrap">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="section-kicker">03 / How I work</p>
-          <p className="font-mono text-[10px] uppercase tracking-[.16em] text-[var(--muted)]">
-            Experience, put into practice
-          </p>
+    <section id="experience" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 sm:px-8 lg:py-24">
+      <div className="reveal mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div>
+          <span className="font-mono text-xs uppercase tracking-widest text-accent-dynamic">04 / Track Record</span>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Experience &amp; Credentials</h2>
         </div>
-
-        <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-4">
-            <div className="relative overflow-hidden rounded-3xl bg-[#1a241c] p-7 text-white sm:p-9">
-              <div className="absolute -bottom-16 -right-14 h-64 w-64 rounded-full border border-white/10" />
-              <div className="absolute -bottom-8 -right-6 h-44 w-44 rounded-full border border-white/10" />
-              <p className="relative font-mono text-[10px] uppercase tracking-[.18em] text-white/50">
-                Hands-on experience
-              </p>
-              <p className="font-heading relative mt-14 text-[clamp(5rem,11vw,8rem)] leading-[.8] tracking-[-.09em] text-[var(--accent)]">
-                3+
-              </p>
-              <p className="relative mt-5 max-w-[13rem] text-lg leading-snug text-white/80">
-                years building software and dependable delivery workflows.
-              </p>
-              <div className="relative mt-12 flex items-center gap-2 text-xs text-white/50">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                Python · Flask · PostgreSQL
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 lg:col-start-6">
-            <h2 className="font-heading mb-8 text-3xl leading-tight tracking-[-.05em] sm:text-4xl">
-              Thoughtful from the first request to the final release.
-            </h2>
-            <div className="border-t border-[var(--line)]">
-              {PRACTICE.map((item) => (
-                <article
-                  key={item.index}
-                  className="grid gap-3 border-b border-[var(--line)] py-6 sm:grid-cols-[3.5rem_1fr] sm:gap-5 sm:py-7"
-                >
-                  <span className="font-mono text-xs text-[var(--muted)]">{item.index}</span>
-                  <div>
-                    <h3 className="font-heading text-xl tracking-tight sm:text-2xl">{item.title}</h3>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                      {item.description}
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {item.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[10px] uppercase tracking-[.08em] text-[var(--muted)]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
+        <div className="glass-surface inline-flex self-start rounded-full p-1" role="tablist" aria-label="Track record">
+          <button type="button" role="tab" aria-selected={activeTab === "experience"} onClick={() => setActiveTab("experience")} className={`filter-pill rounded-full px-4 py-1.5 font-mono text-xs transition-colors ${activeTab === "experience" ? "active" : ""}`}>Experience</button>
+          <button type="button" role="tab" aria-selected={activeTab === "education"} onClick={() => setActiveTab("education")} className={`filter-pill rounded-full px-4 py-1.5 font-mono text-xs transition-colors ${activeTab === "education" ? "active" : ""}`}>Education &amp; Awards</button>
         </div>
       </div>
+
+      {activeTab === "experience" ? (
+        <div className="space-y-5" role="tabpanel">
+          {EXPERIENCE.map((job) => (
+            <article key={job.title} className="reactive-card rounded-3xl p-6 sm:p-7">
+              <div className="flex flex-col justify-between gap-2 border-b border-subtle-dynamic pb-4 sm:flex-row sm:items-center">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h3 className="text-lg font-bold sm:text-xl">{job.title}</h3>
+                    {job.current && <span className="rounded-full bg-accent-dynamic px-2.5 py-0.5 font-mono text-[11px] font-semibold">Current</span>}
+                  </div>
+                  <p className="mt-0.5 text-sm text-muted-dynamic">{job.organization}</p>
+                </div>
+                <span className={`font-mono text-xs ${job.current ? "text-accent-dynamic" : "text-muted-dynamic"}`}>{job.period}</span>
+              </div>
+              <ul className="mt-4 space-y-2.5 text-sm text-muted-dynamic">
+                {job.points.map((point, index) => <li key={index} className="flex gap-2.5"><span className="mt-1 text-accent-dynamic">▹</span><span>{point}</span></li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2" role="tabpanel">
+          <article className="reactive-card space-y-5 rounded-3xl p-6">
+            <div className="flex items-center gap-2.5"><span className="text-xl text-accent-dynamic" aria-hidden="true">⌂</span><h3 className="text-lg font-bold">Education</h3></div>
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-subtle-dynamic p-4">
+                <div className="flex items-center justify-between gap-2"><span className="font-semibold">MCA — Brainware University</span><span className="font-mono text-xs font-semibold text-accent-dynamic">CGPA 9.15</span></div>
+                <p className="mt-1 font-mono text-xs text-muted-dynamic">Aug 2021 – Aug 2023</p>
+              </div>
+              <div className="rounded-2xl border border-subtle-dynamic p-4">
+                <div className="flex items-center justify-between gap-2"><span className="font-semibold">BCA — Brainware University</span><span className="font-mono text-xs font-semibold text-accent-dynamic">CGPA 7.90</span></div>
+                <p className="mt-1 font-mono text-xs text-muted-dynamic">Aug 2018 – Sep 2021</p>
+              </div>
+            </div>
+          </article>
+          <article className="reactive-card space-y-5 rounded-3xl p-6">
+            <div className="flex items-center gap-2.5"><span className="text-xl text-accent-dynamic" aria-hidden="true">✧</span><h3 className="text-lg font-bold">Awards &amp; Certifications</h3></div>
+            <div className="space-y-3 text-sm">
+              <div className="rounded-2xl border border-subtle-dynamic p-3.5">
+                <div className="font-semibold text-accent-dynamic">Performer of the Month</div>
+                <p className="mt-1 text-xs text-muted-dynamic">Automated 8 major modules and reduced patch synchronization time by 90%.</p>
+              </div>
+              <div className="rounded-2xl border border-subtle-dynamic p-3.5">
+                <div className="font-semibold">Rising Star &amp; Star Team</div>
+                <p className="mt-1 text-xs text-muted-dynamic">Recognized for regression testing, VAPT contributions, and timely phase delivery.</p>
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <span className="rounded-full border border-subtle-dynamic px-3 py-1.5 font-mono text-xs">WebDriverIO + Node.js UI Automation</span>
+                <span className="rounded-full border border-subtle-dynamic px-3 py-1.5 font-mono text-xs">Website Hacking / Penetration Testing (2024)</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      )}
     </section>
   );
 }
